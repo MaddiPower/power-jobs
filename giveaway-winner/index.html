@@ -173,21 +173,19 @@ function run(){
   reelLbl.textContent = 'Drawing...';
   drawBtn.disabled = true;
 
-  const DURATION = reduce ? 900 : 6400;
-  const start = performance.now();
-  let lastFlip = 0;
-
-  function frame(now){
-    const p = Math.min((now - start) / DURATION, 1);
-    const interval = 38 + easeOutCubic(p) * 520; // speeds up to slow
-    if(now - lastFlip >= interval){
-      lastFlip = now;
-      setName(p < 0.82 ? rand() : WINNER.handle);
-    }
-    if(p < 1){ requestAnimationFrame(frame); }
-    else { finish(); }
+  const FLIPS = reduce ? 8 : 56;      // flick through ~56 names fast
+  const SLOW_FROM = reduce ? 6 : 48;  // last few decelerate onto the winner
+  let i = 0;
+  function step(){
+    if(i < FLIPS){
+      setName(rand()); i++;
+      let interval;
+      if(i < SLOW_FROM){ interval = 45; }
+      else { const k = (i - SLOW_FROM) / (FLIPS - SLOW_FROM); interval = 55 + easeOutCubic(k) * 260; }
+      setTimeout(step, interval);
+    } else { finish(); }
   }
-  requestAnimationFrame(frame);
+  step();
 }
 
 function finish(){
