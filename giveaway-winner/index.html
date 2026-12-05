@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Giveaway Winner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* celebratory single dark world; purple SelrAI accent + gold for the win */
+    --bg:#0d0a14; --panel:#171124; --line:#2c2340;
+    --ink:#f5f2fc; --mut:#a49cbb; --accent:#7a53f0; --accent-deep:#6736E2; --gold:#f4c86a;
+    --display:'Anton', Impact, sans-serif;
+    --body:'Figtree', system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(120% 90% at 50% -10%, #1d1430 0%, rgba(29,20,48,0) 55%),
+      var(--bg);
+    color:var(--ink); font-family:var(--body);
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    padding: calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 20px);
+  }
+  .stage{
+    width:100%; max-width:440px; height:100%;
+    display:flex; flex-direction:column; align-items:center;
+    justify-content:space-between; text-align:center;
+    position:relative; z-index:10;
+  }
+  .top{display:flex; flex-direction:column; align-items:center; gap:10px; padding-top:8px}
+  .eyebrow{
+    font-weight:800; letter-spacing:.32em; text-transform:uppercase;
+    font-size:12px; color:var(--accent);
+  }
+  .headline{
+    font-family:var(--display); font-weight:400;
+    font-size:clamp(34px, 11vw, 52px); line-height:.92;
+    letter-spacing:.01em; text-wrap:balance;
+  }
+  .headline .b{color:var(--ink)} .headline .p{color:var(--accent)}
+  .count{
+    font-size:13px; color:var(--mut); font-weight:600;
+    display:inline-flex; align-items:center; gap:7px;
+  }
+  .count .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+
+  /* reel window */
+  .reel{
+    width:100%; margin:auto 0;
+    border:1px solid var(--line); border-radius:22px;
+    background:linear-gradient(180deg, #19122b, #140e22);
+    box-shadow:0 20px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);
+    padding:40px 20px; min-height:230px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    position:relative; overflow:hidden;
+  }
+  .reel::before, .reel::after{ /* fade edges */
+    content:""; position:absolute; left:0; right:0; height:48px; z-index:2; pointer-events:none;
+  }
+  .reel::before{top:0; background:linear-gradient(#140e22, rgba(20,14,34,0))}
+  .reel::after{bottom:0; background:linear-gradient(rgba(20,14,34,0), #140e22)}
+  .reel .lbl{
+    font-size:11px; letter-spacing:.28em; text-transform:uppercase;
+    color:var(--mut); font-weight:800; margin-bottom:14px; height:14px;
+  }
+  .name{
+    font-family:var(--display); font-weight:400;
+    font-size:clamp(28px, 9vw, 44px); line-height:1;
+    word-break:break-word; letter-spacing:.005em;
+    color:var(--ink);
+  }
+  .name .at{color:var(--accent); margin-right:.04em}
+  .reel.idle .name{opacity:.35; filter:blur(.4px)}
+  .reel.spin .name{color:var(--ink)}
+
+  /* winner state */
+  .reel.win{border-color:rgba(244,200,106,.55); background:linear-gradient(180deg,#201633,#17102a)}
+  .reel.win .lbl{color:var(--gold)}
+  .reel.win .name{color:var(--gold); text-shadow:0 0 34px rgba(244,200,106,.35)}
+  .fullname{
+    margin-top:12px; font-weight:700; font-size:17px; color:var(--ink);
+    opacity:0; transition:opacity .5s ease .25s;
+  }
+  .reel.win .fullname{opacity:1}
+
+  .prize{
+    font-size:13px; color:var(--mut); font-weight:600; line-height:1.5;
+    max-width:300px; opacity:0; transition:opacity .5s ease .4s;
+  }
+  .prize.show{opacity:1}
+  .prize b{color:var(--ink); font-weight:700}
+  .prize .val{display:inline-block; margin-top:7px; color:var(--gold); font-weight:800; letter-spacing:.05em; font-size:14px}
+
+  .bottom{width:100%; display:flex; flex-direction:column; align-items:center; gap:14px; padding-bottom:4px}
+  button.draw{
+    width:100%; border:0; cursor:pointer;
+    font-family:var(--body); font-weight:800; font-size:17px; letter-spacing:.02em;
+    color:#140e22; background:linear-gradient(180deg,#8b67ff,var(--accent-deep));
+    padding:18px 20px; border-radius:16px;
+    box-shadow:0 12px 30px rgba(103,54,226,.45);
+    transition:transform .12s ease, opacity .25s ease;
+  }
+  button.draw:active{transform:translateY(2px)}
+  button.draw:disabled{opacity:0; pointer-events:none; height:0; padding:0; margin:0}
+  button.draw:focus-visible{outline:3px solid var(--gold); outline-offset:3px}
+  .foot{font-size:12px; color:var(--mut); letter-spacing:.04em}
+  .again{
+    background:none; border:1px solid var(--line); color:var(--mut);
+    font-family:var(--body); font-weight:700; font-size:13px; padding:11px 18px;
+    border-radius:12px; cursor:pointer; opacity:0; transition:opacity .4s ease .8s;
+  }
+  .again.show{opacity:1}
+  canvas#fx{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:40}
+  @media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+  <div class="stage">
+    <div class="top">
+      <div class="eyebrow">The 2027 Giveaway</div>
+      <h1 class="headline"><span class="b">WE HAVE A</span> <span class="p">WINNER</span></h1>
+      <div class="count"><span class="dot"></span><span id="entries">1,670 comments</span></div>
+    </div>
+
+    <div class="reel idle" id="reel">
+      <div class="lbl" id="reelLbl">Drawing from 1,670 comments</div>
+      <div class="name" id="name"><span class="at">@</span><span id="handle">thepowerrecruiter</span></div>
+      <div class="fullname" id="fullname"></div>
+    </div>
+
+    <div class="bottom">
+      <div class="prize" id="prize"><b>MacBook Air</b> &middot; <b>AirPods</b> &middot; a seat in the <b>SelrAI course</b><br><span class="val">Valued at $5,000</span></div>
+      <button class="draw" id="draw">Draw the winner</button>
+      <button class="again" id="again">Draw again</button>
+      <div class="foot">Power Recruitment &times; SelrAI</div>
+    </div>
+  </div>
+
+<script>
+const NAMES = ["mr_heka","tayla_peterson","emmiillyy","andyahchee","msmjordan","tcouacaud_15","danielle_tingers","courtneylucas___","neets.is.my.name","eva.wrightt","miafarenden","cosmeticbrowsociety","maddi.irving","love_the_table","mrsmegf","jordanspage1","iamserenacarroll","bella_june94","tiffinybennett","stephanie.beann","missmarlee_d","sunnycoastmum","krysttiii","braveheartedtribe","kuromi_honekawa24","kayla.taka","grateful_kindness","maisysmum2021","messina_azalia","daniellecunningham_","tammyj1221","kimberley_rayy","ayabenzer_888","c.osmicstarseed","erinlouise.life","renegadephilosopher","mama_mia584","lifeofshaz_","sezz.j990","helentsioulis","vchs24","sophieell88","hollyymilstead","lizzyloo118","leecy.winn","jmclach.bu","larabusbyyy","patriciam111","xx.miss.bree.xx","jackie_laxon","aluhssggih13","hopefulsheepish","shani.darling","zita.gc","teresanauer","babalao2008","is_u_g","benwong1990","stairadventures","tammydaleplace","lily.fokas","midalutygame","serena_selvaraj","paul.sck","cashgrove.mummy","paullanipp","yazminedennis","travis_krieg","pho_filled","kaili_kathryn","supidiva","rebeccaaaxoxxo","zenkewpie","bellbonello","bobby_t_k","dellnoy","pires63911","cocoastandard","teresaspataro","livethedreamlol","ninny_tjung","mizpwetty","cacklely_8","dzi_pearlofheaven","sonia.chang6","elbee326","auntteen928","duckstar85","ibyabarca","judybabiee","gen_nutter","_sarahhalligan_","epoquebonbon","andreasshailias","jineon_moon","petaloves2cruise","lwl_1912","zayde__j","kiri_anson","whanauof4","sydney_eatzz","___sa___01","a.altiin","downpourcelebrancy","saarrr___","re_beccarose","justjess22","emtropea","chloe.dk__","jessshawnrj","powerphlower","tracey.russell11","skelpme","seeandscan","allison.james36","chowicthings","fernn_nny","charma.jewellery","chloeaimeej","missupbeat","yvonneryan1","buda089","4rmagalaxy","lintycinderella","kelliemccall69","annatoole2","moments.of.yugen","devzz","sunshineandemeralds","_madichambers","rachyjoy_4","clacher.lara","ctr116_","ladybeeetle","hainebrooke","coralfangx","walkermarette","tarliasthe1","sumozooksta","bethk298","mitchymitch321","tannerhouse8","jod.3010","smmjhunt7","geraldhensley","jakeyboyboy87","adam.doughie","stephen_woods9","makaylauptonn","stiffyg","beautyillusionz","martha_curran_","_karinacurran","tammykruckowcoaching","wilson_hennessy","adalanis21","amyclarerobinson","bronson_interlandi","katerobinsonphoto","5unny_8reeze","sammyy_","lovefromjasmine","lucajacka","snx661","eatsleepsheet","tina11278","olivia.sheehan","mattiviitasalo","mikfraser_","l.a.murton","rachelcapuano","_luke_polk_","ggeorgiathompson_","justice_3330","darrenparker","buzz_pearson","alexandraoliviag_","paris.c.paris","pauldoc90","missmeganlees"];
+const WINNER = { handle:"missmeganlees", name:"Megan" };
+
+const reel = document.getElementById('reel');
+const handleEl = document.getElementById('handle');
+const nameWrap = document.getElementById('name');
+const fullnameEl = document.getElementById('fullname');
+const reelLbl = document.getElementById('reelLbl');
+const drawBtn = document.getElementById('draw');
+const againBtn = document.getElementById('again');
+const prize = document.getElementById('prize');
+document.getElementById('entries').textContent = "1,670 comments";
+
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let running = false;
+
+function setName(h){ handleEl.textContent = h; }
+function rand(){ return NAMES[(Math.random()*NAMES.length)|0]; }
+const easeOutCubic = t => 1 - Math.pow(1-t, 3);
+
+function run(){
+  if(running) return; running = true;
+  againBtn.classList.remove('show');
+  reel.classList.remove('win'); reel.classList.remove('idle'); reel.classList.add('spin');
+  fullnameEl.textContent = ''; prize.classList.remove('show');
+  reelLbl.textContent = 'Drawing...';
+  drawBtn.disabled = true;
+
+  const DURATION = reduce ? 900 : 6400;
+  const start = performance.now();
+  let lastFlip = 0;
+
+  function frame(now){
+    const p = Math.min((now - start) / DURATION, 1);
+    const interval = 38 + easeOutCubic(p) * 520; // speeds up to slow
+    if(now - lastFlip >= interval){
+      lastFlip = now;
+      setName(p < 0.82 ? rand() : WINNER.handle);
+    }
+    if(p < 1){ requestAnimationFrame(frame); }
+    else { finish(); }
+  }
+  requestAnimationFrame(frame);
+}
+
+function finish(){
+  setName(WINNER.handle);
+  reel.classList.remove('spin'); reel.classList.add('win');
+  reelLbl.textContent = 'Winner';
+  fullnameEl.textContent = 'Congratulations, ' + WINNER.name + '!';
+  prize.classList.add('show');
+  againBtn.classList.add('show');
+  running = false;
+  if(!reduce) burst();
+}
+
+drawBtn.addEventListener('click', run);
+againBtn.addEventListener('click', () => {
+  reel.classList.remove('win'); reel.classList.add('idle');
+  reelLbl.textContent = 'Drawing from 1,670 comments';
+  setName('thepowerrecruiter'); fullnameEl.textContent=''; prize.classList.remove('show');
+  againBtn.classList.remove('show'); drawBtn.disabled = false;
+});
+
+/* confetti */
+const cv = document.getElementById('fx'); const ctx = cv.getContext('2d');
+let W,H,dpr; function size(){ dpr=Math.min(devicePixelRatio||1,2); W=cv.width=innerWidth*dpr; H=cv.height=innerHeight*dpr; } size(); addEventListener('resize', size);
+let parts=[]; let anim=null;
+const COLORS=['#7a53f0','#6736E2','#f4c86a','#ffffff','#b79bff'];
+function burst(){
+  const N=170;
+  for(let i=0;i<N;i++){
+    parts.push({
+      x: W*(0.2+Math.random()*0.6), y: H*0.32 + Math.random()*20,
+      vx:(Math.random()-0.5)*9*dpr, vy:(Math.random()*-10-4)*dpr,
+      g:0.28*dpr, s:(5+Math.random()*7)*dpr, rot:Math.random()*6.28, vr:(Math.random()-0.5)*0.4,
+      c:COLORS[(Math.random()*COLORS.length)|0], life:0, max:150+Math.random()*60
+    });
+  }
+  if(!anim) tick();
+}
+function tick(){
+  ctx.clearRect(0,0,W,H);
+  parts.forEach(p=>{ p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; p.vx*=0.995; p.rot+=p.vr; p.life++; });
+  parts = parts.filter(p=> p.life<p.max && p.y < H+40);
+  parts.forEach(p=>{
+    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+    ctx.globalAlpha = Math.max(0, 1 - p.life/p.max);
+    ctx.fillStyle = p.c; ctx.fillRect(-p.s/2, -p.s/2, p.s, p.s*0.6);
+    ctx.restore();
+  });
+  if(parts.length){ anim=requestAnimationFrame(tick); } else { ctx.clearRect(0,0,W,H); anim=null; }
+}
+</script>
+</body>
+</html>
